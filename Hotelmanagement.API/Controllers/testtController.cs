@@ -15,9 +15,11 @@ namespace Hotelmanagement.API.Controllers
             return Ok("APi is working !");
         }
 
+        [HttpPost]
         public IActionResult Addnew ()
         {
             return Ok("APi is working !");
         }
 
     }
+}

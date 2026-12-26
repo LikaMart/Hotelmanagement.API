@@ -7,24 +7,18 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddSwaggerGen();
 
-builder.WebHost.UseKestrel(options =>
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
 {
-    options.ListenAnyIP(5000);
+    app.MapOpenApi();
+}
 
+app.UseHttpsRedirection();
 
-    var app = builder.Build();
+app.UseAuthorization();
 
-    // Configure the HTTP request pipeline.
-    if (app.Environment.IsDevelopment())
-    {
-        app.MapOpenApi();
-    }
+app.MapControllers();
 
-    app.UseHttpsRedirection();
-
-    app.UseAuthorization();
-
-    app.MapControllers();
-
-    app.Run()
-    
+app.Run();

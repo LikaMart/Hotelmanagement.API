@@ -1,12 +1,10 @@
-﻿namespace Hotelmanagement.API.Controllers;
-    using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
+
 namespace Hotelmanagement.API.Controllers;
 
-[route("api/[controller]")]
-    [ApiController]
-    [Route("[controller]")]
-    public class testController : ControllerBase
-    {
-      
-    }
+[Route("api/[controller]")]
+[ApiController]
+public class testController : ControllerBase
+{
 
+}
