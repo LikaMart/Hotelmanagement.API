@@ -1,30 +1,13 @@
-# See https://aka.ms/customizecontainer to learn how to customize your debug container and how Visual Studio uses this Dockerfile to build your images for faster debugging.
-
-# This stage is used when running from VS in fast mode (Default for Debug configuration)
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-USER $APP_UID
-WORKDIR /app
-EXPOSE 8080
-EXPOSE 8081
-
-
-# This stage is used to build the service project
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-ARG BUILD_CONFIGURATION=Release
+FROM dotnet/sdk:10.0 AS build
 WORKDIR /src
-COPY ["Hotelmanagement.API/Hotelmanagement.API.csproj", "Hotelmanagement.API/"]
-RUN dotnet restore "./Hotelmanagement.API/Hotelmanagement.API.csproj"
-COPY . .
-WORKDIR "/src/Hotelmanagement.API"
-RUN dotnet build "./Hotelmanagement.API.csproj" -c $BUILD_CONFIGURATION -o /app/build
+COPY . . 
+RUN dotnet publish -c Release -o /app
 
-# This stage is used to publish the service project to be copied to the final stage
-FROM build AS publish
-ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./Hotelmanagement.API.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
-# This stage is used in production or when running from VS in regular mode (Default when not using the Debug configuration)
-FROM base AS final
+FROM dotnet/sdk:10.0
 WORKDIR /app
-COPY --from=publish /app/publish .
+COPY --from=build /app .
+ENV ASPNETCORE_HTTP_PORTS=10000
+USER $APP_UID
 ENTRYPOINT ["dotnet", "Hotelmanagement.API.dll"]
+
